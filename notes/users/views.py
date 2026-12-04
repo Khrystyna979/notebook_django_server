@@ -5,6 +5,10 @@ from django.shortcuts import render, redirect
 
 from .forms import RegisterForm, LoginForm, ProfileForm
 
+from django.contrib.auth.views import PasswordResetView
+from django.contrib.messages.views import SuccessMessageMixin
+from django.urls import reverse_lazy
+
 @login_required
 def profile(request):
     if request.method == 'POST':
@@ -50,3 +54,11 @@ def loginuser(request):
 def logoutuser(request):
     logout(request)
     return redirect(to='noteapp:main')
+
+class ResetPasswordView(SuccessMessageMixin, PasswordResetView):
+    template_name = 'users/password_reset.html'
+    email_template_name = 'users/password_reset_email.txt'
+    html_email_template_name = 'users/password_reset_email.html'
+    success_url = reverse_lazy('users:password_reset_done')
+    success_message = "An email with instructions to reset your password has been sent to %(email)s."
+    subject_template_name = 'users/password_reset_subject.txt'
